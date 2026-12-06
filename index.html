@@ -18,17 +18,12 @@
     button { cursor: pointer; }
     button:focus-visible, input:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
     .widget { width: min(100%, 460px); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); overflow: hidden; animation: enter .55s ease-out; }
-    .topbar { padding: 22px 26px; display: flex; align-items: center; justify-content: space-between; }
-    .brand { display: flex; gap: 9px; align-items: center; font-size: 22px; font-weight: 800; }
-    .brand svg { width: 23px; color: var(--accent); }
-    .top-actions { display: flex; gap: 10px; align-items: center; }
-    .badge { font-size: 10px; font-weight: 800; letter-spacing: 0; color: var(--accent); background: var(--soft); border-radius: 4px; padding: 6px 8px; }
-    .theme-toggle { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: transparent; display: grid; place-items: center; }
+    .theme-toggle { position: absolute; top: 12px; right: 12px; z-index: 2; width: 44px; height: 44px; border: 1px solid #ffffff70; border-radius: 6px; color: #fff; background: #172d27b3; display: grid; place-items: center; }
     .theme-toggle svg { width: 17px; height: 17px; }
     .photo { height: 112px; position: relative; background: #a6b5a5; overflow: hidden; }
     .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 48%; display: block; }
     .photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #172d27c9, #172d2740); }
-    .photo-copy { position: absolute; z-index: 1; inset: 0; display: grid; place-content: center; padding: 16px; text-align: center; color: #fff; }
+    .photo-copy { position: absolute; z-index: 1; inset: 0; display: grid; place-content: center; padding: 16px 60px; text-align: center; color: #fff; }
     .photo-copy p { margin: 0 0 5px; font-size: 10px; font-weight: 600; }
     h1 { margin: 0; font-family: 'DM Sans', sans-serif; font-size: 25px; font-weight: 500; }
     .photo-copy .personal-subtitle { margin: 5px 0 0; font-size: 12px; font-weight: 400; }
@@ -63,26 +58,19 @@
     .due-date { font-size: 16px; font-weight: 700; }
     .remaining { margin-left: auto; text-align: right; font-size: 11px; color: var(--muted); }
     .remaining strong { display: block; color: var(--coral); font-size: 17px; font-weight: 700; margin-bottom: 2px; }
-    .footer { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; line-height: 1.7; }
-    .lmp { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
-    .lmp strong { color: var(--ink); font-weight: 600; }
-    .footer p { margin: 0; }
     .error { margin: 16px 0 0; color: var(--coral); font-size: 12px; }
     [hidden] { display: none !important; }
     @keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    @media (max-width: 400px) { body { padding: 16px 12px; } .content { padding: 22px 20px; } .topbar { padding: 18px 20px; } .date-row { align-items: flex-start; } .date-field { flex-direction: column; align-items: flex-end; gap: 4px; } .age-number { font-size: 46px; } .age-value { gap: 14px; } .due { gap: 9px; } .due-date { font-size: 14px; } }
+    @media (max-width: 400px) { body { padding: 16px 12px; } .content { padding: 22px 20px; } .date-row { align-items: flex-start; } .date-field { flex-direction: column; align-items: flex-end; gap: 4px; } .age-number { font-size: 46px; } .age-value { gap: 14px; } .due { gap: 9px; } .due-date { font-size: 14px; } }
     @media (prefers-reduced-motion: reduce) { .widget { animation: none; } .progress-fill { transition: none; } }
   </style>
 </head>
 <body>
   <main class="widget" aria-label="Brindha Praveen pregnancy calculator">
-    <header class="topbar">
-      <div class="brand"><i data-lucide="sprout" aria-hidden="true"></i> bloom<span style="color: var(--coral)">.</span></div>
-      <div class="top-actions"><span class="badge">PREGNANCY TRACKER</span><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme"><i data-lucide="moon" aria-hidden="true"></i></button></div>
-    </header>
     <div class="photo">
       <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1000&q=85" alt="Expectant parents sharing a quiet moment" onerror="this.hidden=true">
       <div class="photo-copy"><h1>Brindha Praveen</h1></div>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme"><i data-lucide="moon" aria-hidden="true"></i></button>
     </div>
     <div class="content">
       <div class="date-row"><span>Your pregnancy at a glance</span><label class="date-field" for="as-of">As of <input id="as-of" type="date" min="2026-10-06" required></label></div>
@@ -102,7 +90,6 @@
         </div>
         <div class="due"><div class="due-icon"><i data-lucide="calendar-heart" aria-hidden="true"></i></div><div><p class="due-label">Estimated due date</p><div class="due-date" id="due-date">--</div></div><div class="remaining"><strong id="remaining-days">--</strong><span id="remaining-label">days to go</span></div></div>
       </section>
-      <footer class="footer"><div class="lmp"><span>Last menstrual period (fixed)</span><strong>6 Oct 2026</strong></div><p>Estimated from LMP + 280 days. Month is the current calendar month of pregnancy. Your clinician may adjust the due date.</p></footer>
     </div>
   </main>
   <script>
