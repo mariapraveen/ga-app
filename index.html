@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>Brindha Praveen | Pregnancy Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+  <style>
+    :root { --page: #edf2f0; --surface: #fff; --ink: #233b34; --muted: #73827d; --line: #e4ebe7; --accent: #287c62; --soft: #edf6f1; --coral: #c96b58; --shadow: 0 20px 70px #254b3510; }
+    :root[data-theme="dark"] { --page: #131a17; --surface: #202a25; --ink: #e7efea; --muted: #a0afa7; --line: #35433b; --accent: #85c9a9; --soft: #2a3b31; --coral: #e9a28f; --shadow: 0 20px 70px #0003; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; padding: 48px 20px; display: grid; place-items: center; color: var(--ink); background: radial-gradient(ellipse at 15% 15%, #8abda01a, transparent 55%), var(--page); font-family: 'Manrope', sans-serif; font-size: 14px; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    button:focus-visible, input:focus-visible { outline: 3px solid var(--coral); outline-offset: 4px; }
+    .widget { width: min(100%, 460px); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; box-shadow: var(--shadow); overflow: hidden; animation: enter .55s ease-out; }
+    .topbar { padding: 22px 26px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; gap: 9px; align-items: center; font-size: 22px; font-weight: 800; }
+    .brand svg { width: 23px; color: var(--accent); }
+    .top-actions { display: flex; gap: 10px; align-items: center; }
+    .badge { font-size: 10px; font-weight: 800; letter-spacing: 0; color: var(--accent); background: var(--soft); border-radius: 4px; padding: 6px 8px; }
+    .theme-toggle { width: 34px; height: 34px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); background: transparent; display: grid; place-items: center; }
+    .theme-toggle svg { width: 17px; height: 17px; }
+    .photo { height: 112px; position: relative; background: #a6b5a5; overflow: hidden; }
+    .photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 48%; display: block; }
+    .photo::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #172d27c9, #172d2740); }
+    .photo-copy { position: absolute; z-index: 1; inset: 0; display: grid; place-content: center; padding: 16px; text-align: center; color: #fff; }
+    .photo-copy p { margin: 0 0 5px; font-size: 10px; font-weight: 600; }
+    h1 { margin: 0; font-family: 'DM Sans', sans-serif; font-size: 25px; font-weight: 500; }
+    .photo-copy .personal-subtitle { margin: 5px 0 0; font-size: 12px; font-weight: 400; }
+    .content { padding: 26px; }
+    .date-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); font-size: 11px; }
+    .date-field { display: flex; gap: 7px; align-items: center; }
+    input[type="date"] { width: 132px; min-height: 30px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; font-size: 11px; }
+    .age { margin-top: 23px; }
+    .eyebrow { margin: 0 0 10px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .age-value { display: flex; gap: 18px; align-items: baseline; }
+    .age-part { display: flex; align-items: baseline; gap: 7px; }
+    .age-number { font-size: 54px; line-height: 1.08; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .age-unit { color: var(--muted); font-size: 14px; }
+    .trimester { display: inline-flex; align-items: center; gap: 6px; margin: 13px 0 24px; font-size: 11px; font-weight: 700; color: var(--accent); }
+    .trimester::before { content: ''; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
+    .progress-label { display: flex; justify-content: space-between; margin-bottom: 9px; font-size: 11px; color: var(--muted); }
+    .progress-label strong { color: var(--accent); font-weight: 700; }
+    .progress-track { height: 7px; background: var(--soft); border-radius: 4px; overflow: hidden; }
+    .progress-fill { height: 100%; width: 0; background: var(--accent); border-radius: 4px; transition: width .5s ease; }
+    .milestones { display: flex; justify-content: space-between; margin: 8px 0 24px; font-size: 10px; color: var(--muted); }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+    .stat { padding: 20px 0; }
+    .stat + .stat { padding-left: 23px; border-left: 1px solid var(--line); }
+    .stat-label { display: flex; gap: 6px; align-items: center; margin: 0 0 9px; color: var(--muted); font-size: 11px; }
+    .stat-label svg { width: 14px; height: 14px; }
+    .stat-value { font-size: 25px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .stat-value small { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .due { display: flex; align-items: center; gap: 12px; padding: 20px 0 0; }
+    .due-icon { width: 38px; height: 38px; flex-shrink: 0; display: grid; place-items: center; background: var(--soft); border-radius: 6px; color: var(--accent); }
+    .due-icon svg { width: 18px; }
+    .due-label { font-size: 11px; color: var(--muted); margin: 0 0 4px; }
+    .due-date { font-size: 16px; font-weight: 700; }
+    .remaining { margin-left: auto; text-align: right; font-size: 11px; color: var(--muted); }
+    .remaining strong { display: block; color: var(--coral); font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+    .footer { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 10px; line-height: 1.7; }
+    .lmp { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .lmp strong { color: var(--ink); font-weight: 600; }
+    .footer p { margin: 0; }
+    .error { margin: 16px 0 0; color: var(--coral); font-size: 12px; }
+    [hidden] { display: none !important; }
+    @keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 400px) { body { padding: 16px 12px; } .content { padding: 22px 20px; } .topbar { padding: 18px 20px; } .date-row { align-items: flex-start; } .date-field { flex-direction: column; align-items: flex-end; gap: 4px; } .age-number { font-size: 46px; } .age-value { gap: 14px; } .due { gap: 9px; } .due-date { font-size: 14px; } }
+    @media (prefers-reduced-motion: reduce) { .widget { animation: none; } .progress-fill { transition: none; } }
+  </style>
+</head>
+<body>
+  <main class="widget" aria-label="Brindha Praveen pregnancy calculator">
+    <header class="topbar">
+      <div class="brand"><i data-lucide="sprout" aria-hidden="true"></i> bloom<span style="color: var(--coral)">.</span></div>
+      <div class="top-actions"><span class="badge">PREGNANCY TRACKER</span><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme"><i data-lucide="moon" aria-hidden="true"></i></button></div>
+    </header>
+    <div class="photo">
+      <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1000&q=85" alt="Expectant parents sharing a quiet moment" onerror="this.hidden=true">
+      <div class="photo-copy"><h1>Brindha Praveen</h1></div>
+    </div>
+    <div class="content">
+      <div class="date-row"><span>Your pregnancy at a glance</span><label class="date-field" for="as-of">As of <input id="as-of" type="date" min="2026-10-06" required></label></div>
+      <p id="error" class="error" role="alert" hidden></p>
+      <section id="results" aria-live="polite" aria-atomic="true">
+        <div class="age">
+          <p class="eyebrow">CURRENT GESTATIONAL AGE</p>
+          <div class="age-value"><div class="age-part"><span class="age-number" id="weeks">--</span><span class="age-unit">weeks</span></div><div class="age-part"><span class="age-number" id="days">--</span><span class="age-unit">days</span></div></div>
+          <div class="trimester" id="trimester">Calculating</div>
+        </div>
+        <div class="progress-label"><span>Pregnancy progress</span><strong id="percent">--</strong></div>
+        <div class="progress-track" id="progress" role="progressbar" aria-label="Pregnancy progress" aria-valuemin="0" aria-valuemax="100"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="milestones"><span>Week 0</span><span>Week 20</span><span>Week 40</span></div>
+        <div class="stats">
+          <div class="stat"><p class="stat-label"><i data-lucide="calendar-days" aria-hidden="true"></i>Total days</p><div class="stat-value"><span id="total-days">--</span> <small>days</small></div></div>
+          <div class="stat"><p class="stat-label"><i data-lucide="heart" aria-hidden="true"></i>Pregnancy month</p><div class="stat-value">Month <span id="month">--</span></div></div>
+        </div>
+        <div class="due"><div class="due-icon"><i data-lucide="calendar-heart" aria-hidden="true"></i></div><div><p class="due-label">Estimated due date</p><div class="due-date" id="due-date">--</div></div><div class="remaining"><strong id="remaining-days">--</strong><span id="remaining-label">days to go</span></div></div>
+      </section>
+      <footer class="footer"><div class="lmp"><span>Last menstrual period (fixed)</span><strong>6 Oct 2026</strong></div><p>Estimated from LMP + 280 days. Month is the current calendar month of pregnancy. Your clinician may adjust the due date.</p></footer>
+    </div>
+  </main>
+  <script>
+    const DAY_MS = 86400000;
+    const LMP = Date.UTC(2026, 9, 6);
+    const DUE = LMP + 280 * DAY_MS;
+    const dateInput = document.getElementById('as-of');
+
+    function calculatePregnancy(dateString) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) return null;
+      const [year, month, day] = dateString.split('-').map(Number);
+      const timestamp = Date.UTC(year, month - 1, day);
+      const date = new Date(timestamp);
+      if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day || timestamp < LMP) return null;
+      const totalDays = Math.floor((timestamp - LMP) / DAY_MS);
+      const completedMonths = (year - 2026) * 12 + month - 10 - (day < 6 ? 1 : 0);
+      return { totalDays, weeks: Math.floor(totalDays / 7), days: totalDays % 7, month: completedMonths + 1, trimester: totalDays < 98 ? 'First trimester' : totalDays < 196 ? 'Second trimester' : 'Third trimester', percent: Math.min(100, Math.round(totalDays / 280 * 100)), remaining: 280 - totalDays };
+    }
+
+    function updatePregnancy() {
+      const data = calculatePregnancy(dateInput.value);
+      document.getElementById('results').hidden = !data;
+      document.getElementById('error').hidden = !!data;
+      dateInput.setAttribute('aria-invalid', String(!data));
+      if (!data) {
+        document.getElementById('error').textContent = 'Choose a valid date on or after 6 October 2026.';
+        return;
+      }
+      for (const [id, value] of Object.entries({ weeks: data.weeks, days: data.days, 'total-days': data.totalDays, month: data.month, trimester: data.trimester, percent: `${data.percent}%`, 'remaining-days': Math.abs(data.remaining) })) {
+        document.getElementById(id).textContent = value;
+      }
+      document.getElementById('remaining-label').textContent = data.remaining < 0 ? 'days past due' : data.remaining === 0 ? 'due today' : 'days to go';
+      document.getElementById('due-date').textContent = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(DUE));
+      document.getElementById('progress-fill').style.width = `${data.percent}%`;
+      document.getElementById('progress').setAttribute('aria-valuenow', data.percent);
+      document.getElementById('progress').setAttribute('aria-valuetext', `${data.totalDays} of 280 days`);
+    }
+
+    function setTheme(theme) {
+      document.documentElement.dataset.theme = theme;
+      const label = `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`;
+      const toggle = document.getElementById('theme-toggle');
+      toggle.setAttribute('aria-label', label);
+      toggle.title = label;
+      toggle.innerHTML = `<i data-lucide="${theme === 'dark' ? 'sun' : 'moon'}" aria-hidden="true"></i>`;
+      if (window.lucide) window.lucide.createIcons();
+    }
+
+    let savedTheme;
+    try { savedTheme = localStorage.getItem('bloom-theme'); } catch {}
+    setTheme(savedTheme === 'dark' || savedTheme === 'light' ? savedTheme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      setTheme(theme);
+      try { localStorage.setItem('bloom-theme', theme); } catch {}
+    });
+    function localToday() {
+      const today = new Date();
+      return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    }
+    let lastToday = localToday();
+    dateInput.value = lastToday;
+    dateInput.addEventListener('input', updatePregnancy);
+    updatePregnancy();
+    setInterval(() => {
+      const today = localToday();
+      if (today !== lastToday && dateInput.value === lastToday) {
+        dateInput.value = today;
+        updatePregnancy();
+      }
+      lastToday = today;
+    }, 60000);
+    window.addEventListener('DOMContentLoaded', () => { if (window.lucide) window.lucide.createIcons(); });
+  </script>
+</body>
+</html>
