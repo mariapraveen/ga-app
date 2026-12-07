@@ -4,7 +4,10 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#287c62">
   <title>Brindha Praveen | Pregnancy Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -28,12 +31,13 @@
     h1 { margin: 0; font-family: 'DM Sans', sans-serif; font-size: 25px; font-weight: 500; }
     .photo-copy .personal-subtitle { margin: 5px 0 0; font-size: 12px; font-weight: 400; }
     .content { padding: 26px; }
-    .date-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--muted); font-size: 11px; }
+    .age-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
     .date-field { display: flex; gap: 7px; align-items: center; }
     input[type="date"] { width: 132px; min-height: 30px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 4px 6px; font-size: 11px; }
-    .age { margin-top: 23px; }
-    .eyebrow { margin: 0 0 10px; color: var(--muted); font-size: 11px; font-weight: 700; }
-    .age-value { display: flex; gap: 18px; align-items: baseline; }
+    .age { margin-top: 0; }
+    .eyebrow { margin: 0; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .age-heading .date-field { color: var(--muted); font-size: 11px; }
+    .age-value { display: flex; gap: 18px; align-items: baseline; margin-top: 10px; }
     .age-part { display: flex; align-items: baseline; gap: 7px; }
     .age-number { font-size: 54px; line-height: 1.08; font-weight: 500; font-variant-numeric: tabular-nums; }
     .age-unit { color: var(--muted); font-size: 14px; }
@@ -61,23 +65,23 @@
     .error { margin: 16px 0 0; color: var(--coral); font-size: 12px; }
     [hidden] { display: none !important; }
     @keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    @media (max-width: 400px) { body { padding: 16px 12px; } .content { padding: 22px 20px; } .date-row { align-items: flex-start; } .date-field { flex-direction: column; align-items: flex-end; gap: 4px; } .age-number { font-size: 46px; } .age-value { gap: 14px; } .due { gap: 9px; } .due-date { font-size: 14px; } }
+    @media (max-width: 600px) { body { display: block; padding: 0; background: var(--surface); } .widget { width: 100%; min-height: 100svh; border: 0; border-radius: 0; box-shadow: none; } }
+    @media (max-width: 400px) { .content { padding: 22px 20px; } .age-number { font-size: 46px; } .age-value { gap: 14px; } .due { gap: 9px; } .due-date { font-size: 14px; } }
     @media (prefers-reduced-motion: reduce) { .widget { animation: none; } .progress-fill { transition: none; } }
   </style>
 </head>
 <body>
   <main class="widget" aria-label="Brindha Praveen pregnancy calculator">
     <div class="photo">
-      <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1000&q=85" alt="Expectant parents sharing a quiet moment" onerror="this.hidden=true">
+      <img src="PB-44.jpg" alt="A couple's hands with wedding rings" onerror="this.hidden=true">
       <div class="photo-copy"><h1>Brindha Praveen</h1></div>
       <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme"><i data-lucide="moon" aria-hidden="true"></i></button>
     </div>
     <div class="content">
-      <div class="date-row"><span>Your pregnancy at a glance</span><label class="date-field" for="as-of">As of <input id="as-of" type="date" min="2026-10-06" required></label></div>
+      <div class="age-heading"><p class="eyebrow">CURRENT GESTATIONAL AGE</p><label class="date-field" for="as-of">As of <input id="as-of" type="date" min="2026-10-06" required></label></div>
       <p id="error" class="error" role="alert" hidden></p>
       <section id="results" aria-live="polite" aria-atomic="true">
         <div class="age">
-          <p class="eyebrow">CURRENT GESTATIONAL AGE</p>
           <div class="age-value"><div class="age-part"><span class="age-number" id="weeks">--</span><span class="age-unit">weeks</span></div><div class="age-part"><span class="age-number" id="days">--</span><span class="age-unit">days</span></div></div>
           <div class="trimester" id="trimester">Calculating</div>
         </div>
