@@ -41,6 +41,7 @@
     .age-part { display: flex; align-items: baseline; gap: 7px; }
     .age-number { font-size: 54px; line-height: 1.08; font-weight: 500; font-variant-numeric: tabular-nums; }
     .age-unit { color: var(--muted); font-size: 14px; }
+    .week-ordinal { margin-top: 5px; color: var(--muted); font-size: 11px; font-weight: 500; }
     .trimester { display: inline-flex; align-items: center; gap: 6px; margin: 13px 0 24px; font-size: 11px; font-weight: 700; color: var(--accent); }
     .trimester::before { content: ''; width: 6px; height: 6px; background: currentColor; border-radius: 50%; }
     .progress-label { display: flex; justify-content: space-between; margin-bottom: 9px; font-size: 11px; color: var(--muted); }
@@ -54,6 +55,8 @@
     .stat-label { display: flex; gap: 6px; align-items: center; margin: 0 0 9px; color: var(--muted); font-size: 11px; }
     .stat-label svg { width: 14px; height: 14px; }
     .stat-value { font-size: 25px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .month-value { font-size: 18px; line-height: 1.4; }
+    .month-ordinal { display: block; color: var(--muted); font-size: 11px; font-weight: 500; }
     .stat-value small { font-size: 12px; font-weight: 500; color: var(--muted); }
     .due { display: flex; align-items: center; gap: 12px; padding: 20px 0 0; }
     .due-icon { width: 38px; height: 38px; flex-shrink: 0; display: grid; place-items: center; background: var(--soft); border-radius: 6px; color: var(--accent); }
@@ -83,6 +86,7 @@
       <section id="results" aria-live="polite" aria-atomic="true">
         <div class="age">
           <div class="age-value"><div class="age-part"><span class="age-number" id="weeks">--</span><span class="age-unit">weeks</span></div><div class="age-part"><span class="age-number" id="days">--</span><span class="age-unit">days</span></div></div>
+          <div class="week-ordinal" id="ordinal-week">(-- week of pregnancy)</div>
           <div class="trimester" id="trimester">Calculating</div>
         </div>
         <div class="progress-label"><span>Pregnancy progress</span><strong id="percent">--</strong></div>
@@ -90,7 +94,7 @@
         <div class="milestones"><span>Week 0</span><span>Week 20</span><span>Week 40</span></div>
         <div class="stats">
           <div class="stat"><p class="stat-label"><i data-lucide="calendar-days" aria-hidden="true"></i>Total days</p><div class="stat-value"><span id="total-days">--</span> <small>days</small></div></div>
-          <div class="stat"><p class="stat-label"><i data-lucide="heart" aria-hidden="true"></i>Pregnancy month</p><div class="stat-value">Month <span id="month">--</span></div></div>
+          <div class="stat"><p class="stat-label"><i data-lucide="heart" aria-hidden="true"></i>Pregnancy age</p><div class="stat-value month-value"><span id="month">--</span><small class="month-ordinal">(<span id="ordinal-month">--</span> month of pregnancy)</small></div></div>
         </div>
         <div class="due"><div class="due-icon"><i data-lucide="calendar-heart" aria-hidden="true"></i></div><div><p class="due-label">Estimated due date</p><div class="due-date" id="due-date">--</div></div><div class="remaining"><strong id="remaining-days">--</strong><span id="remaining-label">days to go</span></div></div>
       </section>
@@ -110,7 +114,9 @@
       if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day || timestamp < LMP) return null;
       const totalDays = Math.floor((timestamp - LMP) / DAY_MS);
       const completedMonths = (year - 2026) * 12 + month - 10 - (day < 6 ? 1 : 0);
-      return { totalDays, weeks: Math.floor(totalDays / 7), days: totalDays % 7, month: completedMonths + 1, trimester: totalDays < 98 ? 'First trimester' : totalDays < 196 ? 'Second trimester' : 'Third trimester', percent: Math.min(100, Math.round(totalDays / 280 * 100)), remaining: 280 - totalDays };
+      const monthAnniversary = Date.UTC(2026, 9 + completedMonths, 6);
+      const monthDays = Math.floor((timestamp - monthAnniversary) / DAY_MS);
+      return { totalDays, weeks: Math.floor(totalDays / 7), days: totalDays % 7, months: completedMonths, monthDays, trimester: totalDays < 98 ? 'First trimester' : totalDays < 196 ? 'Second trimester' : 'Third trimester', percent: Math.min(100, Math.round(totalDays / 280 * 100)), remaining: 280 - totalDays };
     }
 
     function updatePregnancy() {
@@ -122,7 +128,11 @@
         document.getElementById('error').textContent = 'Choose a valid date on or after 6 October 2026.';
         return;
       }
-      for (const [id, value] of Object.entries({ weeks: data.weeks, days: data.days, 'total-days': data.totalDays, month: data.month, trimester: data.trimester, percent: `${data.percent}%`, 'remaining-days': Math.abs(data.remaining) })) {
+      const monthLabel = `${data.months} ${data.months === 1 ? 'month' : 'months'} ${data.monthDays} ${data.monthDays === 1 ? 'day' : 'days'}`;
+      const pregnancyMonth = data.months + 1;
+      const pregnancyWeek = data.weeks + 1;
+      const ordinal = (number) => `${number}${number % 100 >= 11 && number % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[number % 10] || 'th')}`;
+      for (const [id, value] of Object.entries({ weeks: data.weeks, days: data.days, 'total-days': data.totalDays, month: monthLabel, 'ordinal-month': ordinal(pregnancyMonth), 'ordinal-week': `(${ordinal(pregnancyWeek)} week of pregnancy)`, trimester: data.trimester, percent: `${data.percent}%`, 'remaining-days': Math.abs(data.remaining) })) {
         document.getElementById(id).textContent = value;
       }
       document.getElementById('remaining-label').textContent = data.remaining < 0 ? 'days past due' : data.remaining === 0 ? 'due today' : 'days to go';
