@@ -65,6 +65,11 @@
     .due-date { font-size: 16px; font-weight: 700; }
     .remaining { margin-left: auto; text-align: right; font-size: 11px; color: var(--muted); }
     .remaining strong { display: block; color: var(--coral); font-size: 17px; font-weight: 700; margin-bottom: 2px; }
+    .trimester-ranges { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .trimester-ranges-title { margin: 0 0 10px; color: var(--muted); font-size: 11px; font-weight: 700; }
+    .trimester-range { display: grid; grid-template-columns: 62px 1fr; align-items: baseline; gap: 8px; padding: 5px 0; font-size: 11px; }
+    .trimester-range strong { color: var(--ink); font-size: 12px; }
+    .trimester-range span { color: var(--muted); text-align: right; }
     .error { margin: 16px 0 0; color: var(--coral); font-size: 12px; }
     [hidden] { display: none !important; }
     @keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -97,6 +102,12 @@
           <div class="stat"><p class="stat-label"><i data-lucide="heart" aria-hidden="true"></i>Pregnancy age</p><div class="stat-value month-value"><span id="month">--</span><small class="month-ordinal">(<span id="ordinal-month">--</span> month of pregnancy)</small></div></div>
         </div>
         <div class="due"><div class="due-icon"><i data-lucide="calendar-heart" aria-hidden="true"></i></div><div><p class="due-label">Estimated due date</p><div class="due-date" id="due-date">--</div></div><div class="remaining"><strong id="remaining-days">--</strong><span id="remaining-label">days to go</span></div></div>
+        <div class="trimester-ranges">
+          <p class="trimester-ranges-title">Trimester durations</p>
+          <div class="trimester-range"><strong>First</strong><span>6/10/2026 - 11/1/2027 (Weeks 1-13)</span></div>
+          <div class="trimester-range"><strong>Second</strong><span>12/1/2027 - 19/4/2027 (Weeks 14-27)</span></div>
+          <div class="trimester-range"><strong>Third</strong><span>20/4/2027 - 13/7/2027 (Weeks 28-40)</span></div>
+        </div>
       </section>
     </div>
   </main>
