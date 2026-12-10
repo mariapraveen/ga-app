@@ -143,7 +143,15 @@
       const pregnancyMonth = data.months + 1;
       const pregnancyWeek = data.weeks + 1;
       const ordinal = (number) => `${number}${number % 100 >= 11 && number % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[number % 10] || 'th')}`;
-      for (const [id, value] of Object.entries({ weeks: data.weeks, days: data.days, 'total-days': data.totalDays, month: monthLabel, 'ordinal-month': ordinal(pregnancyMonth), 'ordinal-week': `(${ordinal(pregnancyWeek)} week of pregnancy)`, trimester: data.trimester, percent: `${data.percent}%`, 'remaining-days': Math.abs(data.remaining) })) {
+      const nextTrimesterDay = data.trimester === 'First trimester' ? 98 : data.trimester === 'Second trimester' ? 196 : 280;
+      const daysToNextTrimester = Math.max(0, nextTrimesterDay - data.totalDays);
+      const nextPhaseLabel = data.trimester === 'Third trimester'
+        ? 'due date'
+        : data.trimester === 'First trimester'
+          ? 'second trimester'
+          : 'third trimester';
+
+      for (const [id, value] of Object.entries({ weeks: data.weeks, days: data.days, 'total-days': data.totalDays, month: monthLabel, 'ordinal-month': ordinal(pregnancyMonth), 'ordinal-week': `(${ordinal(pregnancyWeek)} week of pregnancy)`, trimester: `${data.trimester} · ${daysToNextTrimester} ${daysToNextTrimester === 1 ? 'day' : 'days'} to ${nextPhaseLabel}`, percent: `${data.percent}%`, 'remaining-days': Math.abs(data.remaining) })) {
         document.getElementById(id).textContent = value;
       }
       document.getElementById('remaining-label').textContent = data.remaining < 0 ? 'days past due' : data.remaining === 0 ? 'due today' : 'days to go';
