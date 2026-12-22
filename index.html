@@ -102,7 +102,7 @@
         <div class="milestones"><span>Week 0</span><span>Week 20</span><span>Week 40</span></div>
         <div class="stats">
           <div class="stat"><p class="stat-label"><i data-lucide="calendar-days" aria-hidden="true"></i>Total days</p><div class="stat-value"><span id="total-days">--</span> <small>days</small></div></div>
-          <div class="stat"><p class="stat-label"><i data-lucide="heart" aria-hidden="true"></i>Approx. pregnancy month</p><div class="stat-value month-value"><span id="month">--</span><small class="month-ordinal" id="month-weeks"></small></div></div>
+          <div class="stat"><p class="stat-label"><i data-lucide="heart" aria-hidden="true"></i>Approx. pregnancy month</p><div class="stat-value month-value"><span id="month">--</span><small class="month-ordinal" id="month-countdown"></small><small class="month-ordinal" id="month-weeks"></small></div></div>
         </div>
         <div class="development">
           <h2>What happens</h2>
@@ -167,11 +167,18 @@
         return;
       }
       const stage = stages[data.stageIndex];
-      const lastWeek = (stages[data.stageIndex + 1]?.start ?? 41) - 1;
-      document.getElementById('month').textContent = data.remaining < 0 ? 'Past due date' : `Month ${data.stageIndex + 1}`;
+      const nextStage = stages[data.stageIndex + 1];
+      const lastWeek = (nextStage?.start ?? 41) - 1;
+      const ordinal = (number) => `${number}${number % 100 >= 11 && number % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[number % 10] || 'th')}`;
+      const monthDay = data.totalDays - weekStart(stage.start) + 1;
+      const monthLabel = `${ordinal(data.stageIndex + 1)} month, ${ordinal(monthDay)} day`;
+      document.getElementById('month').textContent = data.remaining < 0 ? 'Past due date' : data.remaining === 0 ? 'Due today' : monthLabel;
+      const daysToMonth = nextStage ? weekStart(nextStage.start) - data.totalDays : 0;
+      document.getElementById('month-countdown').textContent = nextStage
+        ? `${daysToMonth} ${daysToMonth === 1 ? 'day' : 'days'} to go until the ${ordinal(data.stageIndex + 2)} month`
+        : '';
       document.getElementById('month-weeks').textContent = data.remaining < 0 ? `${data.weeks} completed weeks` : `Weeks ${stage.start}-${lastWeek}`;
       document.getElementById('development').textContent = data.remaining < 0 ? 'The estimated due date has passed. Discuss monitoring and next steps with your maternity team.' : stage.text;
-      const ordinal = (number) => `${number}${number % 100 >= 11 && number % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[number % 10] || 'th')}`;
       const nextWeek = data.calendarWeek < secondWeek ? secondWeek : data.calendarWeek < thirdWeek ? thirdWeek : null;
       const daysLeft = nextWeek ? weekStart(nextWeek) - data.totalDays : data.remaining;
       const target = nextWeek === secondWeek ? 'second trimester' : nextWeek === thirdWeek ? 'third trimester' : 'due date';
