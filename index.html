@@ -103,10 +103,10 @@
         </div>
         <div class="due"><div class="due-icon"><i data-lucide="calendar-heart" aria-hidden="true"></i></div><div><p class="due-label">Estimated due date</p><div class="due-date" id="due-date">--</div></div><div class="remaining"><strong id="remaining-days">--</strong><span id="remaining-label">days to go</span></div></div>
         <div class="trimester-ranges">
-          <p class="trimester-ranges-title">Trimester durations</p>
-          <div class="trimester-range"><strong>First</strong><span>6/10/2026 - 11/1/2027 (Weeks 1-13)</span></div>
-          <div class="trimester-range"><strong>Second</strong><span>12/1/2027 - 19/4/2027 (Weeks 14-27)</span></div>
-          <div class="trimester-range"><strong>Third</strong><span>20/4/2027 - 13/7/2027 (Weeks 28-40)</span></div>
+          <p class="trimester-ranges-title">Trimester calendar (<a href="https://www.apollohospitals.com/health-calculators/pregnancy-calculator" style="color: inherit">Apollo Hospitals</a>)</p>
+          <div class="trimester-range"><strong>First</strong><span id="first-range"></span></div>
+          <div class="trimester-range"><strong>Second</strong><span id="second-range"></span></div>
+          <div class="trimester-range"><strong>Third</strong><span id="third-range"></span></div>
         </div>
       </section>
     </div>
@@ -116,6 +116,15 @@
     const LMP = Date.UTC(2026, 9, 6);
     const DUE = LMP + 280 * DAY_MS;
     const dateInput = document.getElementById('as-of');
+    const secondWeek = 13;
+    const thirdWeek = 28;
+    const weekStart = week => (week - 1) * 7;
+    const dateFormat = new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
+    const dateAt = day => dateFormat.format(LMP + day * DAY_MS);
+    const weekRange = (first, last) => `${dateAt(weekStart(first))} - ${dateAt(weekStart(last + 1) - 1)} (Weeks ${first}-${last})`;
+    document.getElementById('first-range').textContent = weekRange(1, secondWeek - 1);
+    document.getElementById('second-range').textContent = weekRange(secondWeek, thirdWeek - 1);
+    document.getElementById('third-range').textContent = `${dateAt(weekStart(thirdWeek))} to birth (Week ${thirdWeek} onwards)`;
 
     function calculatePregnancy(dateString) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(dateString)) return null;
@@ -127,7 +136,9 @@
       const completedMonths = (year - 2026) * 12 + month - 10 - (day < 6 ? 1 : 0);
       const monthAnniversary = Date.UTC(2026, 9 + completedMonths, 6);
       const monthDays = Math.floor((timestamp - monthAnniversary) / DAY_MS);
-      return { totalDays, weeks: Math.floor(totalDays / 7), days: totalDays % 7, months: completedMonths, monthDays, trimester: totalDays < 98 ? 'First trimester' : totalDays < 196 ? 'Second trimester' : 'Third trimester', percent: Math.min(100, Math.round(totalDays / 280 * 100)), remaining: 280 - totalDays };
+      const calendarWeek = Math.floor(totalDays / 7) + 1;
+      const trimester = calendarWeek < secondWeek ? 'First trimester' : calendarWeek < thirdWeek ? 'Second trimester' : 'Third trimester';
+      return { totalDays, calendarWeek, weeks: Math.floor(totalDays / 7), days: totalDays % 7, months: completedMonths, monthDays, trimester, percent: Math.min(100, Math.round(totalDays / 280 * 100)), remaining: 280 - totalDays };
     }
 
     function updatePregnancy() {
@@ -141,17 +152,14 @@
       }
       const monthLabel = `${data.months} ${data.months === 1 ? 'month' : 'months'} ${data.monthDays} ${data.monthDays === 1 ? 'day' : 'days'}`;
       const pregnancyMonth = data.months + 1;
-      const pregnancyWeek = data.weeks + 1;
       const ordinal = (number) => `${number}${number % 100 >= 11 && number % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[number % 10] || 'th')}`;
-      const nextTrimesterDay = data.trimester === 'First trimester' ? 98 : data.trimester === 'Second trimester' ? 196 : 280;
-      const daysToNextTrimester = Math.max(0, nextTrimesterDay - data.totalDays);
-      const nextPhaseLabel = data.trimester === 'Third trimester'
-        ? 'due date'
-        : data.trimester === 'First trimester'
-          ? 'second trimester'
-          : 'third trimester';
+      const nextWeek = data.calendarWeek < secondWeek ? secondWeek : data.calendarWeek < thirdWeek ? thirdWeek : null;
+      const daysLeft = nextWeek ? weekStart(nextWeek) - data.totalDays : data.remaining;
+      const target = nextWeek === secondWeek ? 'second trimester' : nextWeek === thirdWeek ? 'third trimester' : 'due date';
+      const countdown = daysLeft > 0 ? `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} to ${target}` : daysLeft === 0 ? 'Due today' : 'Past due date';
+      const weekLabel = data.remaining > 0 ? `(${ordinal(data.calendarWeek)} week of pregnancy)` : `(${data.weeks} completed weeks)`;
 
-      for (const [id, value] of Object.entries({ weeks: data.weeks, days: data.days, 'total-days': data.totalDays, month: monthLabel, 'ordinal-month': ordinal(pregnancyMonth), 'ordinal-week': `(${ordinal(pregnancyWeek)} week of pregnancy)`, trimester: `${data.trimester} · ${daysToNextTrimester} ${daysToNextTrimester === 1 ? 'day' : 'days'} to ${nextPhaseLabel}`, percent: `${data.percent}%`, 'remaining-days': Math.abs(data.remaining) })) {
+      for (const [id, value] of Object.entries({ weeks: data.weeks, days: data.days, 'total-days': data.totalDays, month: monthLabel, 'ordinal-month': ordinal(pregnancyMonth), 'ordinal-week': weekLabel, trimester: `${data.trimester} · ${countdown}`, percent: `${data.percent}%`, 'remaining-days': Math.abs(data.remaining) })) {
         document.getElementById(id).textContent = value;
       }
       document.getElementById('remaining-label').textContent = data.remaining < 0 ? 'days past due' : data.remaining === 0 ? 'due today' : 'days to go';
