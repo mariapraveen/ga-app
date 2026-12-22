@@ -73,7 +73,6 @@
     .development { padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.55; }
     .development h2 { margin: 0; font-size: 14px; }
     .development p { margin: 6px 0 0; }
-    .development a { color: var(--accent); font-size: 12px; }
     .error { margin: 16px 0 0; color: var(--coral); font-size: 12px; }
     [hidden] { display: none !important; }
     @keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -108,8 +107,6 @@
         <div class="development">
           <h2>What happens</h2>
           <p id="development"></p>
-          <p id="movement-advice" hidden>Movements should continue through labour. If they decrease, stop or change from the usual pattern, call your maternity unit immediately.</p>
-          <p><a href="https://my.clevelandclinic.org/health/articles/7247-fetal-development-stages-of-growth">Development guide</a> · <a href="https://www.nhs.uk/pregnancy/keeping-well/your-babys-movements/">NHS movement advice</a></p>
         </div>
         <div class="due"><div class="due-icon"><i data-lucide="calendar-heart" aria-hidden="true"></i></div><div><p class="due-label">Estimated due date</p><div class="due-date" id="due-date">--</div></div><div class="remaining"><strong id="remaining-days">--</strong><span id="remaining-label">days to go</span></div></div>
         <div class="trimester-ranges">
@@ -132,7 +129,7 @@
       { start: 9, text: 'Fingers and toes separate. Your baby begins to move and swallow amniotic fluid, though it is usually too early to feel movement.' },
       { start: 13, text: 'Bones continue to harden and facial features become more distinct. Your baby may stretch, turn or bring a hand to the mouth.' },
       { start: 17, text: 'A protective coating forms on the skin. You may notice flutters. First movements are usually felt between 16 and 24 weeks.' },
-      { start: 21, text: 'The lungs continue developing. Movements become more coordinated and your baby may respond to sounds. If you have felt no movement by 24 weeks, tell your maternity team.' },
+      { start: 21, text: 'The lungs continue developing. Movements become more coordinated and your baby may respond to sounds.' },
       { start: 27, text: 'The brain grows rapidly, the eyes can open and close, and your baby gains body fat as the lungs mature.' },
       { start: 31, text: 'Your baby stores more fat. The brain and lungs continue maturing, and you may notice a regular pattern of activity and rest.' },
       { start: 35, text: 'Your baby continues to gain weight as the brain and lungs mature. Many babies settle head-down before birth.' }
@@ -174,7 +171,6 @@
       document.getElementById('month').textContent = data.remaining < 0 ? 'Past due date' : `Month ${data.stageIndex + 1}`;
       document.getElementById('month-weeks').textContent = data.remaining < 0 ? `${data.weeks} completed weeks` : `Weeks ${stage.start}-${lastWeek}`;
       document.getElementById('development').textContent = data.remaining < 0 ? 'The estimated due date has passed. Discuss monitoring and next steps with your maternity team.' : stage.text;
-      document.getElementById('movement-advice').hidden = data.calendarWeek < 17;
       const ordinal = (number) => `${number}${number % 100 >= 11 && number % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[number % 10] || 'th')}`;
       const nextWeek = data.calendarWeek < secondWeek ? secondWeek : data.calendarWeek < thirdWeek ? thirdWeek : null;
       const daysLeft = nextWeek ? weekStart(nextWeek) - data.totalDays : data.remaining;
