@@ -70,6 +70,10 @@
     .trimester-range { display: grid; grid-template-columns: 62px 1fr; align-items: baseline; gap: 8px; padding: 5px 0; font-size: 11px; }
     .trimester-range strong { color: var(--ink); font-size: 12px; }
     .trimester-range span { color: var(--muted); text-align: right; }
+    .development { padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 13px; line-height: 1.55; }
+    .development h2 { margin: 0; font-size: 14px; }
+    .development p { margin: 6px 0 0; }
+    .development a { color: var(--accent); font-size: 12px; }
     .error { margin: 16px 0 0; color: var(--coral); font-size: 12px; }
     [hidden] { display: none !important; }
     @keyframes enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
@@ -99,11 +103,17 @@
         <div class="milestones"><span>Week 0</span><span>Week 20</span><span>Week 40</span></div>
         <div class="stats">
           <div class="stat"><p class="stat-label"><i data-lucide="calendar-days" aria-hidden="true"></i>Total days</p><div class="stat-value"><span id="total-days">--</span> <small>days</small></div></div>
-          <div class="stat"><p class="stat-label"><i data-lucide="heart" aria-hidden="true"></i>Pregnancy age</p><div class="stat-value month-value"><span id="month">--</span><small class="month-ordinal">(<span id="ordinal-month">--</span> month of pregnancy)</small></div></div>
+          <div class="stat"><p class="stat-label"><i data-lucide="heart" aria-hidden="true"></i>Approx. pregnancy month</p><div class="stat-value month-value"><span id="month">--</span><small class="month-ordinal" id="month-weeks"></small></div></div>
+        </div>
+        <div class="development">
+          <h2>What happens</h2>
+          <p id="development"></p>
+          <p id="movement-advice" hidden>Movements should continue through labour. If they decrease, stop or change from the usual pattern, call your maternity unit immediately.</p>
+          <p><a href="https://my.clevelandclinic.org/health/articles/7247-fetal-development-stages-of-growth">Development guide</a> · <a href="https://www.nhs.uk/pregnancy/keeping-well/your-babys-movements/">NHS movement advice</a></p>
         </div>
         <div class="due"><div class="due-icon"><i data-lucide="calendar-heart" aria-hidden="true"></i></div><div><p class="due-label">Estimated due date</p><div class="due-date" id="due-date">--</div></div><div class="remaining"><strong id="remaining-days">--</strong><span id="remaining-label">days to go</span></div></div>
         <div class="trimester-ranges">
-          <p class="trimester-ranges-title">Trimester calendar (<a href="https://www.apollohospitals.com/health-calculators/pregnancy-calculator" style="color: inherit">Apollo Hospitals</a>)</p>
+          <p class="trimester-ranges-title">Trimester calendar by running week</p>
           <div class="trimester-range"><strong>First</strong><span id="first-range"></span></div>
           <div class="trimester-range"><strong>Second</strong><span id="second-range"></span></div>
           <div class="trimester-range"><strong>Third</strong><span id="third-range"></span></div>
@@ -116,8 +126,19 @@
     const LMP = Date.UTC(2026, 9, 6);
     const DUE = LMP + 280 * DAY_MS;
     const dateInput = document.getElementById('as-of');
-    const secondWeek = 13;
-    const thirdWeek = 28;
+    const stages = [
+      { start: 1, text: 'Pregnancy dating starts with the last period. Fertilisation and implantation usually happen later in this first month.' },
+      { start: 5, text: 'The developing heart begins to pulse. The brain, spinal cord and other major organs take shape, and tiny limb buds appear.' },
+      { start: 9, text: 'Fingers and toes separate. Your baby begins to move and swallow amniotic fluid, though it is usually too early to feel movement.' },
+      { start: 13, text: 'Bones continue to harden and facial features become more distinct. Your baby may stretch, turn or bring a hand to the mouth.' },
+      { start: 17, text: 'A protective coating forms on the skin. You may notice flutters. First movements are usually felt between 16 and 24 weeks.' },
+      { start: 21, text: 'The lungs continue developing. Movements become more coordinated and your baby may respond to sounds. If you have felt no movement by 24 weeks, tell your maternity team.' },
+      { start: 27, text: 'The brain grows rapidly, the eyes can open and close, and your baby gains body fat as the lungs mature.' },
+      { start: 31, text: 'Your baby stores more fat. The brain and lungs continue maturing, and you may notice a regular pattern of activity and rest.' },
+      { start: 35, text: 'Your baby continues to gain weight as the brain and lungs mature. Many babies settle head-down before birth.' }
+    ];
+    const secondWeek = stages[3].start;
+    const thirdWeek = stages[6].start;
     const weekStart = week => (week - 1) * 7;
     const dateFormat = new Intl.DateTimeFormat('en-IN', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC' });
     const dateAt = day => dateFormat.format(LMP + day * DAY_MS);
@@ -133,12 +154,10 @@
       const date = new Date(timestamp);
       if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day || timestamp < LMP) return null;
       const totalDays = Math.floor((timestamp - LMP) / DAY_MS);
-      const completedMonths = (year - 2026) * 12 + month - 10 - (day < 6 ? 1 : 0);
-      const monthAnniversary = Date.UTC(2026, 9 + completedMonths, 6);
-      const monthDays = Math.floor((timestamp - monthAnniversary) / DAY_MS);
       const calendarWeek = Math.floor(totalDays / 7) + 1;
+      const stageIndex = stages.findLastIndex(stage => calendarWeek >= stage.start);
       const trimester = calendarWeek < secondWeek ? 'First trimester' : calendarWeek < thirdWeek ? 'Second trimester' : 'Third trimester';
-      return { totalDays, calendarWeek, weeks: Math.floor(totalDays / 7), days: totalDays % 7, months: completedMonths, monthDays, trimester, percent: Math.min(100, Math.round(totalDays / 280 * 100)), remaining: 280 - totalDays };
+      return { totalDays, calendarWeek, weeks: Math.floor(totalDays / 7), days: totalDays % 7, stageIndex, trimester, percent: Math.min(100, Math.round(totalDays / 280 * 100)), remaining: 280 - totalDays };
     }
 
     function updatePregnancy() {
@@ -150,8 +169,12 @@
         document.getElementById('error').textContent = 'Choose a valid date on or after 6 October 2026.';
         return;
       }
-      const monthLabel = `${data.months} ${data.months === 1 ? 'month' : 'months'} ${data.monthDays} ${data.monthDays === 1 ? 'day' : 'days'}`;
-      const pregnancyMonth = data.months + 1;
+      const stage = stages[data.stageIndex];
+      const lastWeek = (stages[data.stageIndex + 1]?.start ?? 41) - 1;
+      document.getElementById('month').textContent = data.remaining < 0 ? 'Past due date' : `Month ${data.stageIndex + 1}`;
+      document.getElementById('month-weeks').textContent = data.remaining < 0 ? `${data.weeks} completed weeks` : `Weeks ${stage.start}-${lastWeek}`;
+      document.getElementById('development').textContent = data.remaining < 0 ? 'The estimated due date has passed. Discuss monitoring and next steps with your maternity team.' : stage.text;
+      document.getElementById('movement-advice').hidden = data.calendarWeek < 17;
       const ordinal = (number) => `${number}${number % 100 >= 11 && number % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[number % 10] || 'th')}`;
       const nextWeek = data.calendarWeek < secondWeek ? secondWeek : data.calendarWeek < thirdWeek ? thirdWeek : null;
       const daysLeft = nextWeek ? weekStart(nextWeek) - data.totalDays : data.remaining;
@@ -159,7 +182,7 @@
       const countdown = daysLeft > 0 ? `${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} to ${target}` : daysLeft === 0 ? 'Due today' : 'Past due date';
       const weekLabel = data.remaining > 0 ? `(${ordinal(data.calendarWeek)} week of pregnancy)` : `(${data.weeks} completed weeks)`;
 
-      for (const [id, value] of Object.entries({ weeks: data.weeks, days: data.days, 'total-days': data.totalDays, month: monthLabel, 'ordinal-month': ordinal(pregnancyMonth), 'ordinal-week': weekLabel, trimester: `${data.trimester} · ${countdown}`, percent: `${data.percent}%`, 'remaining-days': Math.abs(data.remaining) })) {
+      for (const [id, value] of Object.entries({ weeks: data.weeks, days: data.days, 'total-days': data.totalDays, 'ordinal-week': weekLabel, trimester: `${data.trimester} · ${countdown}`, percent: `${data.percent}%`, 'remaining-days': Math.abs(data.remaining) })) {
         document.getElementById(id).textContent = value;
       }
       document.getElementById('remaining-label').textContent = data.remaining < 0 ? 'days past due' : data.remaining === 0 ? 'due today' : 'days to go';
